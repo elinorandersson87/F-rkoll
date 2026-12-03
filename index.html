@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#244b36">
+<title>Fårkoll</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5ef;color:#26382d;font-family:Arial,sans-serif}
+header{background:#244b36;color:white;padding:25px 20px;border-radius:0 0 22px 22px}
+header h1{margin:0;font-size:30px}
+header p{margin:7px 0 0;color:#dce8dd}
+main{padding:18px;max-width:650px;margin:auto}
+h2{font-size:21px}
+.card{background:white;border-radius:16px;padding:18px;margin:12px 0;box-shadow:0 2px 9px #0000000c}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.menu button{background:white;color:#244b36;border:1px solid #e0e7dc;border-radius:15px;padding:20px 10px;font-size:16px;font-weight:bold;min-height:100px}
+.menu span{display:block;font-size:27px;margin-bottom:9px}
+button{cursor:pointer}
+.primary{background:#315c40;color:white;border:0;border-radius:10px;padding:13px 18px;font-size:16px;width:100%;margin-top:10px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ccd5ca;border-radius:9px;margin:6px 0 14px;font-size:16px;background:white}
+label{font-weight:bold;font-size:14px}
+.record{border-bottom:1px solid #e5e9e3;padding:12px 0}
+.record:last-child{border:0}
+.small{color:#68776c;font-size:13px}
+.hidden{display:none}
+.back{background:none;border:0;color:#315c40;font-size:16px;padding:8px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>🐑 Fårkoll</h1>
+<p>Din fårbesättning samlad på ett ställe</p>
+</header>
+<main>
+<section id="home">
+<h2>Välkommen till Fårkoll!</h2>
+<p>Enkel fårhantering för hela familjen.</p>
+<div class="card">
+<h3>🐑 Min besättning</h3>
+<p>Här kommer dina får och lamningar att samlas.</p>
+</div>
+<h2>Vad vill du göra?</h2>
+<div class="menu">
+<button onclick="show('lambing')"><span>🐑</span>Registrera lamning</button>
+<button onclick="show('animals')"><span>🐏</span>Djurregister</button>
+<button onclick="show('calendar')"><span>📅</span>Lamningskalender</button>
+<button onclick="show('history')"><span>📋</span>Lamningshistorik</button>
+<button onclick="show('breeding')"><span>❤️</span>Avel & släktskap</button>
+<button onclick="show('stats')"><span>📊</span>Statistik</button>
+</div>
+</section>
+
+<section id="lambing" class="hidden">
+<button class="back" onclick="show('home')">← Till startsidan</button>
+<h2>🐑 Registrera lamning</h2>
+<form id="lambForm" class="card">
+<label>Tackans nummer eller namn</label>
+<input id="ewe" required placeholder="Ex. 101 eller Bella">
+<label>Bagge / far</label>
+<input id="ram" placeholder="Bagge nummer eller namn">
+<label>Lamningsdatum</label>
+<input id="date" type="date" required>
+<label>Antal levande lamm</label>
+<input id="live" type="number" min="0" value="1" required>
+<label>Antal dödfödda lamm</label>
+<input id="dead" type="number" min="0" value="0" required>
+<label>Anteckningar</label>
+<textarea id="notes" rows="3" placeholder="Skriv eventuella anteckningar..."></textarea>
+<button class="primary" type="submit">Spara lamning</button>
+</form>
+</section>
+
+<section id="animals" class="hidden">
+<button class="back" onclick="show('home')">← Till startsidan</button>
+<h2>🐏 Djurregister</h2>
+<div class="card">
+<p>Djurregistret byggs vidare i nästa steg.</p>
+<p class="small">Här kommer tackor, baggar och lamm att visas.</p>
+</div>
+</section>
+
+<section id="calendar" class="hidden">
+<button class="back" onclick="show('home')">← Till startsidan</button>
+<h2>📅 Lamningskalender</h2>
+<div class="card"><p>Här kommer planerade och registrerade lamningar att visas.</p></div>
+</section>
+
+<section id="history" class="hidden">
+<button class="back" onclick="show('home')">← Till startsidan</button>
+<h2>📋 Lamningshistorik</h2>
+<div class="card" id="records"></div>
+</section>
+
+<section id="breeding" class="hidden">
+<button class="back" onclick="show('home')">← Till startsidan</button>
+<h2>❤️ Avel & släktskap</h2>
+<div class="card"><p>Här kommer vi att samla tackor, baggar och deras släktskap.</p></div>
+</section>
+
+<section id="stats" class="hidden">
+<button class="back" onclick="show('home')">← Till startsidan</button>
+<h2>📊 Statistik</h2>
+<div class="card" id="statistics"></div>
+</section>
+</main>
+<script>
+let lambings=JSON.parse(localStorage.getItem('farkoll_lambings')||'[]');
+
+function show(id){
+document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+if(id==='history')renderRecords();
+if(id==='stats')renderStats();
+window.scrollTo(0,0);
+}
+
+document.getElementById('lambForm').addEventListener('submit',function(e){
+e.preventDefault();
+const entry={
+ewe:document.getElementById('ewe').value,
+ram:document.getElementById('ram').value,
+date:document.getElementById('date').value,
+live:Number(document.getElementById('live').value),
+dead:Number(document.getElementById('dead').value),
+notes:document.getElementById('notes').value
+};
+lambings.push(entry);
+localStorage.setItem('farkoll_lambings',JSON.stringify(lambings));
+this.reset();
+document.getElementById('live').value=1;
+document.getElementById('dead').value=0;
+alert('Lamningen är sparad!');
+show('history');
+});
+
+function renderRecords(){
+const box=document.getElementById('records');
+if(!lambings.length){box.innerHTML='Inga lamningar registrerade ännu.';return;}
+box.innerHTML=[...lambings].reverse().map(x=>`
+<div class="record">
+<strong>🐑 ${escapeHTML(x.ewe)}</strong>
+<p class="small">${escapeHTML(x.date)} · Far: ${escapeHTML(x.ram||'Ej angiven')}</p>
+<p>Levande lamm: ${x.live} · Dödfödda: ${x.dead}</p>
+${x.notes?'<p>'+escapeHTML(x.notes)+'</p>':''}
+</div>`).join('');
+}
+function renderStats(){
+let live=lambings.reduce((a,x)=>a+x.live,0);
+let dead=lambings.reduce((a,x)=>a+x.dead,0);
+document.getElementById('statistics').innerHTML=
+'<p>Registrerade lamningar: <strong>'+lambings.length+
+'</strong></p><p>Levande lamm: <strong>'+live+
+'</strong></p><p>Dödfödda lamm: <strong>'+dead+'</strong></p>';
+}
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+</script>
+</body>
+</html>
